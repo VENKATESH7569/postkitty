@@ -110,3 +110,9 @@ def test_doctor_json_reports_checked_items_and_uses_report_exit_code(out_dir, ca
     assert code == (0 if result["ok"] else 1)
     assert set(result["works"]) == {"text", "photos", "video", "captions"}
     assert any(item["id"] == "output_dir" and str(out_dir) in item["detail"] for item in result["items"])
+
+
+def test_unused_captions_stay_in_json_notes(photo, out_dir, capsys):
+    assert run("make", str(photo), "--platforms", "x", "--captions", "talk.srt", "--json") == 0
+    result = read_result(capsys)
+    assert "--captions was not used, because captions apply to video targets only" in result["notes"]

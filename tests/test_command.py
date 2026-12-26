@@ -185,3 +185,10 @@ def test_slash_check_keeps_the_backslashes_of_a_windows_path(out_dir):
     reply = command.handle(r"check C:\Users\me\clip.mp4 tiktok")
     assert r"C:\Users\me\clip.mp4" in reply
     assert r"C:\My Clips\a b.mp4" in command.handle(r'check "C:\My Clips\a b.mp4" tiktok')
+
+
+def test_unused_captions_print_a_note_in_text_mode(tmp_path, out_dir, capsys):
+    photo = wide_photo(tmp_path)
+    assert cli.run(parse("make", str(photo), "--platforms", "x", "--captions", "talk.srt")) == 0
+    note = "note: --captions was not used, because captions apply to video targets only"
+    assert capsys.readouterr().out.splitlines().count(note) == 1

@@ -123,7 +123,11 @@ def _make(args: argparse.Namespace) -> int:
     override = {key: value for key in ("layout", "focus") if (value := getattr(args, key))}
     videos = {entry["id"] for entry in scan["inputs"] if entry["kind"] == "video"}
     if args.captions and not videos & planned:
-        print("note: --captions was not used, because captions apply to video targets only")
+        note = "--captions was not used, because captions apply to video targets only"
+        if args.json:
+            scan["notes"].append(note)
+        else:
+            print(f"note: {note}")
     overrides = {}
     for plan in scan["plan"]:
         captions = {"captions": args.captions} if args.captions and plan["input"] in videos else {}
